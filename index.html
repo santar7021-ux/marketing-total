@@ -1200,6 +1200,13 @@ body { background: var(--bg); color: var(--text); font-size: 17.5px; line-height
   .metric-val { font-size: 18px; }
   .content { padding: 12px 10px; }
 }
+
+/* ── 물품 재고 드래그 정렬 ── */
+tr.goods-dragging { opacity:.4; background:var(--accent-lt,#e8f0fe); }
+tr.goods-drag-over-above td { box-shadow:0 -2px 0 var(--accent) inset; }
+tr.goods-drag-over-below td { box-shadow:0 2px 0 var(--accent) inset; }
+.goods-drag-handle { cursor:grab; color:var(--muted); padding:0 4px; touch-action:none; user-select:none; display:inline-flex; align-items:center; }
+.goods-drag-handle:active { cursor:grabbing; }
 </style>
 </head>
 <body>
@@ -3799,8 +3806,8 @@ function renderGoods(rows) {
       const stock = (r['재고수량'] !== undefined) ? Number(r['재고수량']) : (made - used);
       const stockColor = stock <= 0 ? '#c0392b' : 'var(--accent-dk)';
       return `
-      <tr>
-        <td title="${r['소구분'] || ''}">${r['소구분'] || '—'}</td>
+      <tr data-goods-row="${r._row}" draggable="false">
+        <td><span class="goods-drag-handle" title="길게 눌러 드래그"><i class="ti ti-grip-vertical" style="font-size:14px"></i></span> ${r['소구분'] || '—'}</td>
         <td title="${r['품목'] || ''}">${hasImg
           ? `<span class="preview-btn" data-fileid="${fileId}" data-filename="${fileName}" style="cursor:pointer;color:var(--accent);text-decoration:underline;display:inline-flex;align-items:center;gap:4px" title="클릭하여 이미지 보기"><i class="ti ti-photo" style="font-size:14px"></i>${r['품목'] || ''}</span>`
           : (r['품목'] || '')}</td>
@@ -3817,7 +3824,149 @@ function renderGoods(rows) {
         </td>
       </tr>`;
     }).join('');
+    // 드래그 정렬 이벤트 바인딩
+    initGoodsDragSort(el);
   });
+}
+
+// ── 물품 재고 드래그 정렬 (롱프레스 + 드래그) ─────────────────
+let _gdrag = null; // 현재 드래그 상태
+
+function initGoodsDragSort(tbody) {
+  const rows = () => Array.from(tbody.querySelectorAll('tr[data-goods-row]'));
+  let longTimer = null;
+
+  // ─ 롱프레스로 드래그 시작 (터치) ─
+  tbody.addEventListener('touchstart', function(e) {
+    const handle = e.target.closest('.goods-drag-handle');
+    const tr = e.target.closest('tr[data-goods-row]');
+    if (!tr) return;
+    // 핸들 터치 → 즉시 드래그 / 행 터치 → 롱프레스
+    if (handle) {
+      e.preventDefault();
+      startDrag(tr, e.touches[0].clientY);
+    } else {
+      longTimer = setTimeout(function() { startDrag(tr, e.touches[0].clientY); }, 400);
+    }
+  }, { passive: false });
+
+  tbody.addEventListener('touchmove', function(e) {
+    if (longTimer) { clearTimeout(longTimer); longTimer = null; }
+    if (!_gdrag) return;
+    e.preventDefault();
+    moveDrag(e.touches[0].clientY, rows());
+  }, { passive: false });
+
+  tbody.addEventListener('touchend', function() {
+    if (longTimer) { clearTimeout(longTimer); longTimer = null; }
+    if (_gdrag) endDrag(rows());
+  });
+
+  tbody.addEventListener('touchcancel', function() {
+    if (longTimer) { clearTimeout(longTimer); longTimer = null; }
+    if (_gdrag) cancelDrag(rows());
+  });
+
+  // ─ 마우스: 핸들 클릭으로 드래그 ─
+  tbody.addEventListener('mousedown', function(e) {
+    if (e.button !== 0) return;
+    const handle = e.target.closest('.goods-drag-handle');
+    if (!handle) return;
+    const tr = handle.closest('tr[data-goods-row]');
+    if (!tr) return;
+    e.preventDefault();
+    startDrag(tr, e.clientY);
+    var onMove = function(ev) { ev.preventDefault(); moveDrag(ev.clientY, rows()); };
+    var onUp = function() { document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onUp); if (_gdrag) endDrag(rows()); };
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup', onUp);
+  });
+}
+
+function startDrag(tr, startY) {
+  _gdrag = { tr: tr, row: tr.dataset.goodsRow, startY: startY, overTr: null };
+  tr.classList.add('goods-dragging');
+  // 햅틱 피드백 (모바일)
+  if (navigator.vibrate) navigator.vibrate(30);
+}
+
+function moveDrag(clientY, allRows) {
+  if (!_gdrag) return;
+  // 이전 하이라이트 제거
+  allRows.forEach(function(r) { r.classList.remove('goods-drag-over-above', 'goods-drag-over-below'); });
+  // 현재 위치 아래 행 찾기
+  var target = null;
+  var insertBefore = true;
+  for (var i = 0; i < allRows.length; i++) {
+    var rect = allRows[i].getBoundingClientRect();
+    var midY = rect.top + rect.height / 2;
+    if (clientY < midY) { target = allRows[i]; insertBefore = true; break; }
+    if (clientY >= rect.top && clientY <= rect.bottom) { target = allRows[i]; insertBefore = clientY < midY; break; }
+  }
+  if (!target) { target = allRows[allRows.length - 1]; insertBefore = false; }
+  if (target && target !== _gdrag.tr) {
+    target.classList.add(insertBefore ? 'goods-drag-over-above' : 'goods-drag-over-below');
+  }
+  _gdrag.overTr = target;
+  _gdrag.insertBefore = insertBefore;
+}
+
+function cancelDrag(allRows) {
+  if (!_gdrag) return;
+  _gdrag.tr.classList.remove('goods-dragging');
+  allRows.forEach(function(r) { r.classList.remove('goods-drag-over-above', 'goods-drag-over-below'); });
+  _gdrag = null;
+}
+
+async function endDrag(allRows) {
+  if (!_gdrag) return;
+  var dragTr = _gdrag.tr;
+  var overTr = _gdrag.overTr;
+  dragTr.classList.remove('goods-dragging');
+  allRows.forEach(function(r) { r.classList.remove('goods-drag-over-above', 'goods-drag-over-below'); });
+
+  if (!overTr || overTr === dragTr) { _gdrag = null; return; }
+
+  // 같은 tbody 안에서의 순서 계산
+  var tbody = dragTr.parentElement;
+  var trs = Array.from(tbody.querySelectorAll('tr[data-goods-row]'));
+  var fromIdx = trs.indexOf(dragTr);
+  var toIdx = trs.indexOf(overTr);
+  if (fromIdx === toIdx) { _gdrag = null; return; }
+
+  // DOM에서 즉시 이동 (시각적 반응)
+  if (_gdrag.insertBefore) {
+    tbody.insertBefore(dragTr, overTr);
+  } else {
+    tbody.insertBefore(dragTr, overTr.nextSibling);
+  }
+
+  _gdrag = null;
+
+  // 서버에 순차 swap 요청
+  var rowNums = trs.map(function(r) { return r.dataset.goodsRow; });
+  var dragRow = rowNums[fromIdx];
+  // 조정: insertBefore에 따라 toIdx 보정
+  var newTrs = Array.from(tbody.querySelectorAll('tr[data-goods-row]'));
+  var newRowNums = newTrs.map(function(r) { return r.dataset.goodsRow; });
+
+  // 원래 순서에서 목표 순서까지 하나씩 swap
+  var step = fromIdx < toIdx ? 1 : -1;
+  banner('순서 변경 중…', 'loading');
+  var ok = true;
+  for (var i = fromIdx; i !== toIdx; i += step) {
+    var rowA = rowNums[i];
+    var rowB = rowNums[i + step];
+    var res = await apiPost({ action: 'swapRows', sheet: '물품재고', rowA: Number(rowA), rowB: Number(rowB) });
+    if (!res || res.error) { ok = false; break; }
+  }
+  if (ok) {
+    bannerClear();
+    await refreshSheet('goods');
+  } else {
+    banner('순서 변경 중 오류가 발생했습니다.', 'error');
+    await refreshSheet('goods');
+  }
 }
 
 // ── 물품 사용 이력 모달 ──────────────────────────────────────
