@@ -4533,8 +4533,14 @@ function closeGoodsUsageModal() {
 }
 
 function renderGoodsUsageHistory(row) {
+  // GID 기반 매칭 (GID가 있으면 GID로, 없으면 행번호 fallback)
+  var item = (DATA.goods || []).find(function(r) { return String(r._row) === String(row); });
+  var gid = item ? String(item['GID'] || '') : '';
   const list = (DATA.goodsUsage || [])
-    .filter(u => String(u['재고행번호']) === String(row))
+    .filter(function(u) {
+      if (gid && u['GID']) return String(u['GID']) === gid;
+      return String(u['재고행번호']) === String(row);
+    })
     .sort((a, b) => String(b['사용일자'] || '').localeCompare(String(a['사용일자'] || '')));
   const el = document.getElementById('gu-history-list');
   if (!list.length) {
@@ -4594,6 +4600,7 @@ async function saveGoodsUsageEdit(usageRow) {
   if (!qty || Number(qty) <= 0) { banner('사용 수량을 정확히 입력해주세요.', 'error'); return; }
   var data = {
     '재고행번호': u['재고행번호'],
+    'GID': u['GID'] || '',
     '사용일자': document.getElementById('gue-date-' + usageRow).value,
     '사용수량': qty,
     '사용처': document.getElementById('gue-place-' + usageRow).value,
