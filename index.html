@@ -1288,6 +1288,48 @@ body { background: var(--bg); color: var(--text); font-size: 17.5px; line-height
   .mktSched-mobile-list { display: none !important; }
 }
 
+/* ── 프로젝트 관리 ── */
+.prj-bar { background:var(--card); border:1px solid var(--border); border-radius:10px; margin-bottom:6px; overflow:hidden; transition:border-color .15s; }
+.prj-bar:hover { border-color:var(--accent); }
+.prj-bar-hd { display:flex; align-items:center; gap:10px; padding:12px 16px; cursor:pointer; user-select:none; flex-wrap:wrap; }
+.prj-bar-cat { font-size:11.5px; font-weight:700; padding:2px 10px; border-radius:100px; white-space:nowrap; flex-shrink:0; }
+.prj-bar-name { font-size:14px; font-weight:600; color:var(--fg); flex:1; min-width:120px; }
+.prj-bar-status { font-size:11.5px; padding:2px 10px; border-radius:100px; font-weight:600; white-space:nowrap; }
+.prj-bar-status[data-st="예정"] { background:#e0e7ff; color:#4338ca; }
+.prj-bar-status[data-st="진행"] { background:#dcfce7; color:#15803d; }
+.prj-bar-status[data-st="완료"] { background:#f1f5f9; color:#64748b; }
+.prj-bar-meta { display:flex; align-items:center; gap:14px; font-size:12px; color:var(--muted); flex-wrap:wrap; }
+.prj-bar-meta i { font-size:13px; opacity:.6; }
+.prj-bar-actions { display:flex; gap:4px; flex-shrink:0; margin-left:auto; }
+.prj-bar-chevron { color:var(--muted); font-size:16px; transition:transform .2s; flex-shrink:0; }
+.prj-bar.open .prj-bar-chevron { transform:rotate(90deg); }
+.prj-drop { display:none; border-top:1px solid var(--border); padding:16px; background:var(--bg-alt,#fafafa); }
+.prj-bar.open .prj-drop { display:block; }
+.prj-log-form { display:flex; gap:8px; align-items:flex-start; flex-wrap:wrap; margin-bottom:14px; }
+.prj-log-form input[type=date] { padding:6px 10px; border:1px solid var(--border); border-radius:6px; font-size:13px; background:var(--bg); color:var(--fg); min-width:130px; }
+.prj-log-form textarea { flex:1; min-width:200px; min-height:60px; padding:8px 10px; border:1px solid var(--border); border-radius:6px; font-size:13px; background:var(--bg); color:var(--fg); resize:vertical; line-height:1.5; }
+.prj-log-form .prj-log-submit { align-self:flex-end; white-space:nowrap; }
+.prj-log-item { display:flex; gap:10px; padding:10px 0; border-top:1px solid var(--border); font-size:13px; align-items:flex-start; }
+.prj-log-item:first-child { border-top:none; }
+.prj-log-date { color:var(--accent); font-weight:600; white-space:nowrap; flex-shrink:0; min-width:80px; }
+.prj-log-text { flex:1; min-width:0; line-height:1.5; color:var(--fg); word-break:break-word; }
+.prj-log-files { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
+.prj-log-thumb { width:48px; height:48px; border-radius:6px; object-fit:cover; border:1px solid var(--border); cursor:pointer; }
+.prj-log-file-btn { display:inline-flex; align-items:center; gap:4px; padding:4px 10px; border:1px solid var(--border); border-radius:6px; font-size:11.5px; color:var(--accent); background:var(--bg); text-decoration:none; cursor:pointer; }
+.prj-log-file-btn:hover { background:var(--accent-lt); }
+.prj-log-del { flex-shrink:0; }
+.prj-attach-zone { display:flex; align-items:center; gap:8px; }
+.prj-attach-zone input[type=file] { display:none; }
+.prj-attach-preview { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
+@media(max-width:700px) {
+  .prj-bar-hd { padding:10px 12px; gap:6px; }
+  .prj-bar-name { font-size:13px; min-width:0; }
+  .prj-bar-meta { gap:8px; font-size:11px; }
+  .prj-log-form { flex-direction:column; }
+  .prj-log-form textarea { min-width:0; width:100%; }
+  .prj-log-item { flex-direction:column; gap:4px; }
+}
+
 @media (max-width: 400px) {
   .metric { padding: 11px 14px; }
   .metric-val { font-size: 18px; }
@@ -1552,7 +1594,7 @@ tr.goods-drag-over-below td { box-shadow:0 2px 0 var(--accent) inset; }
     <div class="nav-group">
       <div class="nav-item">
         <div class="nav-main" data-page="mktSchedule" onclick="goMktSched(this)">
-          <span class="nav-icon3d ic-budget"><i class="ti ti-calendar-event"></i></span> 마케팅 일정 관리
+          <span class="nav-icon3d ic-budget"><i class="ti ti-briefcase"></i></span> 프로젝트 관리
         </div>
       </div>
     </div>
@@ -1682,7 +1724,7 @@ tr.goods-drag-over-below td { box-shadow:0 2px 0 var(--accent) inset; }
       </div>
       <nav style="padding:8px 0">
         <div onclick="navTo('main');closeMobileNav()" style="padding:13px 20px;color:#fff;font-size:15px;cursor:pointer;display:flex;align-items:center;gap:10px"><i class="ti ti-home"></i> 메인</div>
-        <div onclick="goMktSched(document.querySelector('[data-page=mktSchedule]'));closeMobileNav()" style="padding:13px 20px;color:#fff;font-size:15px;cursor:pointer;display:flex;align-items:center;gap:10px"><i class="ti ti-calendar-event"></i> 마케팅 일정 관리</div>
+        <div onclick="goMktSched(document.querySelector('[data-page=mktSchedule]'));closeMobileNav()" style="padding:13px 20px;color:#fff;font-size:15px;cursor:pointer;display:flex;align-items:center;gap:10px"><i class="ti ti-briefcase"></i> 프로젝트 관리</div>
         <div style="padding:8px 20px 4px;font-size:11px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:1px">예산 관리</div>
         <div onclick="navTo('budget');closeMobileNav()" style="padding:11px 20px 11px 32px;color:#fff;font-size:14px;cursor:pointer"><i class="ti ti-chart-pie" style="margin-right:8px"></i>마케팅 예산 현황</div>
         <div style="padding:8px 20px 4px;font-size:11px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:1px">광고홍보</div>
@@ -1773,11 +1815,11 @@ tr.goods-drag-over-below td { box-shadow:0 2px 0 var(--accent) inset; }
       </div>
     </div>
 
-    <!-- ══ 마케팅 일정 관리 ══ -->
+    <!-- ══ 프로젝트 관리 ══ -->
     <div id="pg-mktSchedule" class="page">
       <div class="page-hd">
-        <h1>마케팅 일정 관리</h1>
-        <p>(주)소프트힐스 마케팅 운영 일정을 관리할 수 있습니다.</p>
+        <h1>프로젝트 관리</h1>
+        <p>(주)소프트힐스 마케팅 운영 프로젝트를 관리할 수 있습니다.</p>
       </div>
       <!-- 암호 잠금 화면 -->
       <div id="mktSched-lock" class="card" style="max-width:400px;margin:60px auto;text-align:center;padding:40px 30px">
@@ -1790,38 +1832,28 @@ tr.goods-drag-over-below td { box-shadow:0 2px 0 var(--accent) inset; }
         </div>
         <p id="mktSched-pw-err" style="color:#e74c3c;font-size:12px;margin-top:10px;display:none">암호가 올바르지 않습니다.</p>
       </div>
-      <!-- 일정 콘텐츠 (암호 통과 후 표시) -->
+      <!-- 프로젝트 콘텐츠 (암호 통과 후 표시) -->
       <div id="mktSched-content" style="display:none">
         <div class="card">
           <div class="card-hd" style="flex-wrap:wrap;gap:8px">
-            <h2 style="margin:0"><i class="ti ti-calendar-event"></i> 일정 목록</h2>
+            <h2 style="margin:0"><i class="ti ti-briefcase"></i> 프로젝트 목록</h2>
             <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-              <select id="mktSched-filter" onchange="renderMktSchedRows()" style="padding:5px 8px;border:1px solid var(--border);border-radius:6px;font-size:13px;background:var(--card);color:var(--fg)">
+              <select id="mktSched-filter" onchange="renderProjectList()" style="padding:5px 8px;border:1px solid var(--border);border-radius:6px;font-size:13px;background:var(--card);color:var(--fg)">
                 <option value="">전체</option>
-                <option value="매일">매일</option>
-                <option value="매주">매주</option>
-                <option value="매월">매월</option>
-                <option value="장기">장기</option>
-                <option value="진행">진행</option>
-                <option value="처리">처리</option>
+                <option value="운영">운영</option>
+                <option value="마케팅">마케팅</option>
+                <option value="지원">지원</option>
               </select>
-              <button class="btn primary sm" onclick="openModal('mktSchedule')"><i class="ti ti-plus"></i> 항목 추가</button>
+              <select id="mktSched-status-filter" onchange="renderProjectList()" style="padding:5px 8px;border:1px solid var(--border);border-radius:6px;font-size:13px;background:var(--card);color:var(--fg)">
+                <option value="">전체 상태</option>
+                <option value="예정">예정</option>
+                <option value="진행">진행</option>
+                <option value="완료">완료</option>
+              </select>
+              <button class="btn primary sm" onclick="openProjectAddModal()"><i class="ti ti-plus"></i> 프로젝트 추가</button>
             </div>
           </div>
-          <table class="tbl mktSched-desktop" id="mktSched-tbl">
-            <thead>
-              <tr>
-                <th style="width:80px">구분</th>
-                <th>내용</th>
-                <th style="width:110px">마감일(예정)</th>
-                <th style="width:180px">비고</th>
-                <th style="width:60px">첨부</th>
-                <th style="width:70px">액션</th>
-              </tr>
-            </thead>
-            <tbody id="mktSched-body"></tbody>
-          </table>
-          <div id="mktSched-mobile" class="mktSched-mobile-list"></div>
+          <div id="project-list" style="margin-top:4px"></div>
         </div>
       </div>
     </div>
@@ -3188,7 +3220,7 @@ const rowCache = {}; // 수정 시 데이터 안전 전달용 캐시
 
 // ── 탭 바 (크롬 스타일) ────────────────────────────────
 const TAB_LABELS = {
-  'main':'메인','mktSchedule':'마케팅 일정','budget':'예산 현황',
+  'main':'메인','mktSchedule':'프로젝트 관리','budget':'예산 현황',
   'ad-homepage':'유입 분석','ad-media':'광고 관리','ad-sns':'SNS 생성기',
   'res-intro':'소개 자료','res-youtube':'영상 자료','res-history':'연혁 관리',
   'res-cert':'인증 관리','res-award':'수상 관리','res-patent':'특허 관리',
@@ -5737,11 +5769,20 @@ function verifyMktSchedPw() {
 // ── 진행 회고록 파싱/빌드 ──
 function _parseMktLog(raw) {
   if (!raw) return [];
-  return String(raw).split('|').filter(Boolean).map(entry => {
-    const idx = entry.indexOf('::');
-    if (idx === -1) return { date: '', text: entry.trim() };
-    return { date: entry.substring(0, idx).trim(), text: entry.substring(idx + 2).trim() };
-  }).sort((a, b) => b.date.localeCompare(a.date));
+  return String(raw).split('|').filter(Boolean).map(function(entry) {
+    var idx = entry.indexOf('::');
+    var date = idx === -1 ? '' : entry.substring(0, idx).trim();
+    var text = idx === -1 ? entry.trim() : entry.substring(idx + 2).trim();
+    // [FILE:fileId:fileName] 형식 파싱
+    var files = [];
+    var fileRe = /\[FILE:([^:]+):([^\]]+)\]/g;
+    var fm;
+    while ((fm = fileRe.exec(text)) !== null) {
+      files.push({ id: fm[1], name: fm[2] });
+    }
+    var cleanText = text.replace(/\n?\[FILE:[^\]]+\]/g, '').trim();
+    return { date: date, text: cleanText, files: files };
+  }).sort(function(a, b) { return b.date.localeCompare(a.date); });
 }
 function _buildMktLog(entries) {
   return entries.filter(e => e.text).map(e => `${e.date}::${e.text}`).join('|');
@@ -5854,108 +5895,269 @@ function _parseMktDeadline(raw) {
   return { display: s, input: '' };
 }
 
-function renderMktSchedRows() {
-  const rows = DATA.mktSchedule || [];
-  const filter = (document.getElementById('mktSched-filter') || {}).value || '';
-  let list = rows.map((r, i) => ({ ...r, _row: r._row || (i + 2) }));
-  if (filter) list = list.filter(r => r['구분'] === filter);
-  // 구분 순서대로 정렬
-  list.sort((a, b) => {
-    const ia = MKT_CATS_ORDER.indexOf(a['구분'] || '');
-    const ib = MKT_CATS_ORDER.indexOf(b['구분'] || '');
-    return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+const PRJ_CAT_COLORS = { '운영':'#2563eb', '마케팅':'#059669', '지원':'#d97706' };
+const PRJ_CATS = ['운영','마케팅','지원'];
+
+function renderProjectList() {
+  var rows = DATA.mktSchedule || [];
+  var catFilter = (document.getElementById('mktSched-filter') || {}).value || '';
+  var stFilter = (document.getElementById('mktSched-status-filter') || {}).value || '';
+  var list = rows.map(function(r, i) { return Object.assign({}, r, { _row: r._row || (i + 2) }); });
+  if (catFilter) list = list.filter(function(r) { return r['구분'] === catFilter; });
+  if (stFilter) list = list.filter(function(r) { return r['상태'] === stFilter; });
+  // 구분 순서 → 상태(진행→예정→완료) → 프로젝트명
+  var stOrder = { '진행':0, '예정':1, '완료':2 };
+  list.sort(function(a, b) {
+    var ca = PRJ_CATS.indexOf(a['구분'] || ''), cb = PRJ_CATS.indexOf(b['구분'] || '');
+    if (ca !== cb) return (ca < 0 ? 99 : ca) - (cb < 0 ? 99 : cb);
+    var sa = stOrder[a['상태']] !== undefined ? stOrder[a['상태']] : 9;
+    var sb = stOrder[b['상태']] !== undefined ? stOrder[b['상태']] : 9;
+    if (sa !== sb) return sa - sb;
+    return 0;
   });
 
-  // ── 데스크탑: 기존 테이블 ──
-  const body = document.getElementById('mktSched-body');
-  if (body) {
-    if (!list.length) {
-      body.innerHTML = '<tr><td colspan="6"><div class="empty"><i class="ti ti-calendar-off"></i><p>등록된 일정이 없습니다.</p></div></td></tr>';
-    } else {
-      body.innerHTML = list.map(r => {
-        const cat = r['구분'] || '';
-        const color = MKT_CAT_COLORS[cat] || '#94a3b8';
-        const attachUrl = r['첨부URL'] || '';
-        const dl = _parseMktDeadline(r['마감일']);
-        const showDeadline = ['장기','진행','처리'].includes(cat);
-        const isCustom = !MKT_CATS_ORDER.includes(cat) && cat;
-        const catOptions = MKT_CATS_ORDER.map(c => `<option value="${c}" ${c===cat?'selected':''}>${c}</option>`).join('')
-          + (isCustom ? `<option value="${cat}" selected>${cat}</option>` : '')
-          + `<option value="__custom__">직접 입력</option>`;
-        const cacheKey = 'mktSched_' + r._row;
-        rowCache[cacheKey] = r;
-        return `<tr>
-          <td style="text-align:center"><select onchange="changeMktCat(${r._row},this.value)" style="padding:3px 6px;border:1px solid var(--border);border-radius:5px;font-size:12px;background:var(--card);color:${color};font-weight:600;cursor:pointer">${catOptions}</select></td>
-          <td style="white-space:pre-wrap;text-align:left">${r['내용'] || '—'}${_mktLogCount(r['진행기록']) ? `<span class="mkt-log-badge" onclick="openModalCached('mktSchedule','${cacheKey}')" title="진행 회고록 보기"><i class="ti ti-notes" style="font-size:13px"></i> ${_mktLogCount(r['진행기록'])}건</span>` : ''}</td>
-          <td style="text-align:center;font-size:12px;color:var(--muted)">${showDeadline && dl.display ? dl.display : ''}</td>
-          <td style="font-size:12px;color:var(--muted);white-space:pre-wrap">${r['비고'] || ''}</td>
-          <td style="text-align:center">${attachUrl ? `<a href="${attachUrl}" target="_blank" title="${attachUrl}"><i class="ti ti-paperclip" style="font-size:16px"></i></a>` : ''}</td>
-          <td style="text-align:center">
-            <button class="btn sm" onclick="openModalCached('mktSchedule','${cacheKey}')" title="수정"><i class="ti ti-pencil"></i></button>
-            <button class="btn sm danger" onclick="deleteItem('mktSchedule',${r._row})" title="삭제"><i class="ti ti-trash"></i></button>
-          </td>
-        </tr>`;
-      }).join('');
+  var el = document.getElementById('project-list');
+  if (!el) return;
+  if (!list.length) {
+    el.innerHTML = '<div style="text-align:center;padding:48px 16px;color:var(--muted)"><i class="ti ti-briefcase-off" style="font-size:36px;display:block;margin-bottom:10px"></i><p>등록된 프로젝트가 없습니다.</p></div>';
+    return;
+  }
+  el.innerHTML = list.map(function(r) {
+    var cat = r['구분'] || '';
+    var catColor = PRJ_CAT_COLORS[cat] || '#94a3b8';
+    var status = r['상태'] || '예정';
+    var logs = _parseMktLog(r['진행기록']);
+    var logCount = logs.length;
+    var startDate = r['시작일'] ? fmtDate(r['시작일']) : '';
+    var endDate = r['종료일'] ? fmtDate(r['종료일']) : '';
+    var org = r['유관기관'] || '';
+
+    return '<div class="prj-bar" data-row="' + r._row + '">' +
+      '<div class="prj-bar-hd" onclick="toggleProjectDrop(this.parentElement)">' +
+        '<span class="prj-bar-cat" style="background:' + catColor + '20;color:' + catColor + '">' + cat + '</span>' +
+        '<span class="prj-bar-name">' + (r['프로젝트명'] || '(제목 없음)') + '</span>' +
+        '<span class="prj-bar-status" data-st="' + status + '">' + status + '</span>' +
+        '<div class="prj-bar-meta">' +
+          (startDate ? '<span><i class="ti ti-calendar-event"></i> ' + startDate + '</span>' : '') +
+          (endDate ? '<span>~ ' + endDate + '</span>' : '') +
+          (org ? '<span><i class="ti ti-building"></i> ' + org + '</span>' : '') +
+          (logCount ? '<span><i class="ti ti-notes"></i> 진행기록 ' + logCount + '건</span>' : '') +
+        '</div>' +
+        '<div class="prj-bar-actions">' +
+          '<button class="btn sm" onclick="event.stopPropagation();openProjectEditModal(' + r._row + ')" title="프로젝트 정보 수정"><i class="ti ti-pencil"></i></button>' +
+          '<button class="btn sm danger" onclick="event.stopPropagation();deleteItem(\'mktSchedule\',' + r._row + ')" title="삭제"><i class="ti ti-trash"></i></button>' +
+        '</div>' +
+        '<i class="ti ti-chevron-right prj-bar-chevron"></i>' +
+      '</div>' +
+      '<div class="prj-drop">' +
+        '<div style="font-size:14px;font-weight:600;margin-bottom:10px"><i class="ti ti-clipboard-list" style="margin-right:4px"></i>프로젝트 진행 상황</div>' +
+        '<div class="prj-log-form">' +
+          '<input type="date" class="prj-log-date" value="' + new Date().toISOString().slice(0,10) + '">' +
+          '<textarea class="prj-log-text" placeholder="진행 내용을 입력하세요"></textarea>' +
+          '<div class="prj-attach-zone">' +
+            '<button class="btn sm" onclick="this.nextElementSibling.click()" title="파일 첨부"><i class="ti ti-paperclip"></i> 파일</button>' +
+            '<input type="file" multiple onchange="previewProjectAttach(this,' + r._row + ')">' +
+          '</div>' +
+          '<div class="prj-attach-preview" id="prj-attach-preview-' + r._row + '"></div>' +
+          '<button class="btn sm accent prj-log-submit" onclick="submitProjectLog(' + r._row + ')"><i class="ti ti-check"></i> 확인</button>' +
+        '</div>' +
+        '<div class="prj-log-entries" id="prj-logs-' + r._row + '">' +
+          (logCount ? logs.map(function(e) { return renderProjectLogItem(e); }).join('') : '<div style="padding:12px 0;text-align:center;color:var(--muted);font-size:13px">아직 진행 기록이 없습니다.</div>') +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+// 하위 호환: 기존 호출부에서 renderMktSchedRows()를 부르는 곳이 있을 수 있음
+function renderMktSchedRows() { renderProjectList(); }
+
+function toggleProjectDrop(barEl) {
+  barEl.classList.toggle('open');
+}
+
+function renderProjectLogItem(e) {
+  var dDisp = e.date ? e.date.replace(/-/g, '.') : '';
+  var filesHtml = '';
+  if (e.files && e.files.length) {
+    filesHtml = '<div class="prj-log-files">' + e.files.map(function(f) {
+      var isImg = /\.(jpe?g|png|gif|webp|svg|bmp)$/i.test(f.name);
+      if (isImg && f.id) {
+        var thumbUrl = 'https://drive.google.com/thumbnail?id=' + f.id + '&sz=w96';
+        return '<img class="prj-log-thumb" src="' + thumbUrl + '" title="' + f.name + '" onclick="window.open(\'https://drive.google.com/file/d/' + f.id + '/view\',\'_blank\')">';
+      } else if (f.id) {
+        var icon = /\.xlsx?$/i.test(f.name) ? 'ti-file-spreadsheet' : /\.pptx?$/i.test(f.name) ? 'ti-presentation' : /\.pdf$/i.test(f.name) ? 'ti-file-type-pdf' : 'ti-file';
+        return '<a class="prj-log-file-btn" href="https://drive.google.com/file/d/' + f.id + '/view" target="_blank"><i class="ti ' + icon + '"></i> ' + f.name + '</a>';
+      }
+      return '<span class="prj-log-file-btn"><i class="ti ti-file"></i> ' + f.name + '</span>';
+    }).join('') + '</div>';
+  }
+  return '<div class="prj-log-item">' +
+    '<span class="prj-log-date">' + dDisp + '</span>' +
+    '<div class="prj-log-text">' + (e.text || '').replace(/\n/g, '<br>') + filesHtml + '</div>' +
+  '</div>';
+}
+
+// ── 프로젝트 추가 모달 ──
+function openProjectAddModal() {
+  var bg = document.getElementById('modal-bg');
+  var box = document.getElementById('modal-box');
+  var catOpts = PRJ_CATS.map(function(c) { return '<option value="' + c + '">' + c + '</option>'; }).join('') + '<option value="__custom__">직접 입력</option>';
+  box.innerHTML = '<div class="modal-hd"><h3 style="margin:0;font-size:16px"><i class="ti ti-briefcase" style="color:var(--accent);margin-right:6px"></i>프로젝트 추가</h3><button onclick="closeModal()" class="modal-x">×</button></div>' +
+    '<div class="modal-body" style="padding:16px 20px">' +
+    '<div class="form-row"><label>구분</label><select id="prj-add-cat" onchange="if(this.value===\'__custom__\'){this.style.display=\'none\';document.getElementById(\'prj-add-cat-custom\').style.display=\'\';document.getElementById(\'prj-add-cat-custom\').focus();}">' + catOpts + '</select><input type="text" id="prj-add-cat-custom" placeholder="구분명 입력" style="display:none"></div>' +
+    '<div class="form-row"><label>프로젝트명</label><input type="text" id="prj-add-name" placeholder="프로젝트명"></div>' +
+    '<div class="form-row"><label>상태</label><select id="prj-add-status"><option value="예정">예정</option><option value="진행">진행</option><option value="완료">완료</option></select></div>' +
+    '<div class="form-row"><label>시작일</label><input type="date" id="prj-add-start"></div>' +
+    '<div class="form-row"><label>종료일</label><input type="date" id="prj-add-end"></div>' +
+    '<div class="form-row"><label>유관 부서/기업/기관</label><input type="text" id="prj-add-org" placeholder="예: 기술개발팀, KOTRA, OO기관"></div>' +
+    '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">' +
+    '<button class="btn" onclick="closeModal()">취소</button>' +
+    '<button class="btn primary" onclick="submitProjectAdd()">추가</button>' +
+    '</div></div>';
+  bg.style.display = 'flex';
+}
+
+async function submitProjectAdd() {
+  var catEl = document.getElementById('prj-add-cat');
+  var catCustom = document.getElementById('prj-add-cat-custom');
+  var cat = catEl.style.display === 'none' ? (catCustom.value.trim() || '운영') : catEl.value;
+  var name = document.getElementById('prj-add-name').value.trim();
+  if (!name) { banner('프로젝트명을 입력해주세요.', 'error'); return; }
+  var data = {
+    '구분': cat,
+    '프로젝트명': name,
+    '상태': document.getElementById('prj-add-status').value,
+    '시작일': document.getElementById('prj-add-start').value,
+    '종료일': document.getElementById('prj-add-end').value,
+    '유관기관': document.getElementById('prj-add-org').value,
+    '진행기록': '',
+  };
+  var res = await apiPost({ action: 'append', sheet: '마케팅일정', data: data });
+  if (res) { closeModal(); await refreshSheet('mktSchedule'); }
+}
+
+// ── 프로젝트 정보 수정 모달 ──
+function openProjectEditModal(rowNum) {
+  var r = (DATA.mktSchedule || []).find(function(x) { return String(x._row) === String(rowNum); });
+  if (!r) return;
+  var bg = document.getElementById('modal-bg');
+  var box = document.getElementById('modal-box');
+  var cat = r['구분'] || '';
+  var isCustom = !PRJ_CATS.includes(cat) && cat;
+  var catOpts = PRJ_CATS.map(function(c) { return '<option value="' + c + '"' + (c === cat ? ' selected' : '') + '>' + c + '</option>'; }).join('');
+  if (isCustom) catOpts += '<option value="' + cat + '" selected>' + cat + '</option>';
+  catOpts += '<option value="__custom__">직접 입력</option>';
+  var startVal = r['시작일'] ? fmtDateInput(r['시작일']) : '';
+  var endVal = r['종료일'] ? fmtDateInput(r['종료일']) : '';
+  box.innerHTML = '<div class="modal-hd"><h3 style="margin:0;font-size:16px"><i class="ti ti-pencil" style="color:var(--accent);margin-right:6px"></i>프로젝트 수정</h3><button onclick="closeModal()" class="modal-x">×</button></div>' +
+    '<div class="modal-body" style="padding:16px 20px">' +
+    '<div class="form-row"><label>구분</label><select id="prj-edit-cat" onchange="if(this.value===\'__custom__\'){this.style.display=\'none\';document.getElementById(\'prj-edit-cat-custom\').style.display=\'\';document.getElementById(\'prj-edit-cat-custom\').focus();}">' + catOpts + '</select><input type="text" id="prj-edit-cat-custom" placeholder="구분명 입력" style="display:none"></div>' +
+    '<div class="form-row"><label>프로젝트명</label><input type="text" id="prj-edit-name" value="' + (r['프로젝트명'] || '').replace(/"/g,'&quot;') + '"></div>' +
+    '<div class="form-row"><label>상태</label><select id="prj-edit-status"><option value="예정"' + (r['상태']==='예정'?' selected':'') + '>예정</option><option value="진행"' + (r['상태']==='진행'?' selected':'') + '>진행</option><option value="완료"' + (r['상태']==='완료'?' selected':'') + '>완료</option></select></div>' +
+    '<div class="form-row"><label>시작일</label><input type="date" id="prj-edit-start" value="' + startVal + '"></div>' +
+    '<div class="form-row"><label>종료일</label><input type="date" id="prj-edit-end" value="' + endVal + '"></div>' +
+    '<div class="form-row"><label>유관 부서/기업/기관</label><input type="text" id="prj-edit-org" value="' + (r['유관기관'] || '').replace(/"/g,'&quot;') + '"></div>' +
+    '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">' +
+    '<button class="btn" onclick="closeModal()">취소</button>' +
+    '<button class="btn primary" onclick="submitProjectEdit(' + rowNum + ')">저장</button>' +
+    '</div></div>';
+  bg.style.display = 'flex';
+}
+
+async function submitProjectEdit(rowNum) {
+  var catEl = document.getElementById('prj-edit-cat');
+  var catCustom = document.getElementById('prj-edit-cat-custom');
+  var cat = catEl.style.display === 'none' ? (catCustom.value.trim() || '운영') : catEl.value;
+  var data = {
+    '구분': cat,
+    '프로젝트명': document.getElementById('prj-edit-name').value.trim(),
+    '상태': document.getElementById('prj-edit-status').value,
+    '시작일': document.getElementById('prj-edit-start').value,
+    '종료일': document.getElementById('prj-edit-end').value,
+    '유관기관': document.getElementById('prj-edit-org').value,
+  };
+  var res = await apiPost({ action: 'update', sheet: '마케팅일정', row: rowNum, data: data });
+  if (res) { closeModal(); await refreshSheet('mktSchedule'); }
+}
+
+// ── 진행기록 추가 ──
+let _prjLogFiles = {}; // { rowNum: [File, ...] }
+
+function previewProjectAttach(input, rowNum) {
+  if (!input.files.length) return;
+  if (!_prjLogFiles[rowNum]) _prjLogFiles[rowNum] = [];
+  Array.from(input.files).forEach(function(f) { _prjLogFiles[rowNum].push(f); });
+  var previewEl = document.getElementById('prj-attach-preview-' + rowNum);
+  if (!previewEl) return;
+  previewEl.innerHTML = _prjLogFiles[rowNum].map(function(f, i) {
+    var isImg = /\.(jpe?g|png|gif|webp|svg|bmp)$/i.test(f.name);
+    if (isImg) {
+      return '<div style="position:relative;display:inline-block"><img src="' + URL.createObjectURL(f) + '" style="width:48px;height:48px;border-radius:6px;object-fit:cover;border:1px solid var(--border)"><span onclick="_prjRemoveAttach(' + rowNum + ',' + i + ')" style="position:absolute;top:-4px;right:-4px;width:16px;height:16px;border-radius:50%;background:#e74c3c;color:#fff;font-size:10px;line-height:16px;text-align:center;cursor:pointer">×</span></div>';
+    }
+    var icon = /\.xlsx?$/i.test(f.name) ? 'ti-file-spreadsheet' : /\.pptx?$/i.test(f.name) ? 'ti-presentation' : /\.pdf$/i.test(f.name) ? 'ti-file-type-pdf' : 'ti-file';
+    return '<span class="prj-log-file-btn" style="position:relative"><i class="ti ' + icon + '"></i> ' + f.name + '<span onclick="_prjRemoveAttach(' + rowNum + ',' + i + ')" style="margin-left:4px;color:#e74c3c;cursor:pointer">×</span></span>';
+  }).join('');
+  input.value = '';
+}
+
+function _prjRemoveAttach(rowNum, idx) {
+  if (_prjLogFiles[rowNum]) _prjLogFiles[rowNum].splice(idx, 1);
+  var previewEl = document.getElementById('prj-attach-preview-' + rowNum);
+  if (previewEl) previewProjectAttach({ files: [] }, rowNum);
+  // 미리보기 재렌더
+  if (previewEl && _prjLogFiles[rowNum]) {
+    previewEl.innerHTML = _prjLogFiles[rowNum].map(function(f, i) {
+      var isImg = /\.(jpe?g|png|gif|webp|svg|bmp)$/i.test(f.name);
+      if (isImg) return '<div style="position:relative;display:inline-block"><img src="' + URL.createObjectURL(f) + '" style="width:48px;height:48px;border-radius:6px;object-fit:cover;border:1px solid var(--border)"><span onclick="_prjRemoveAttach(' + rowNum + ',' + i + ')" style="position:absolute;top:-4px;right:-4px;width:16px;height:16px;border-radius:50%;background:#e74c3c;color:#fff;font-size:10px;line-height:16px;text-align:center;cursor:pointer">×</span></div>';
+      var icon = /\.xlsx?$/i.test(f.name) ? 'ti-file-spreadsheet' : /\.pptx?$/i.test(f.name) ? 'ti-presentation' : /\.pdf$/i.test(f.name) ? 'ti-file-type-pdf' : 'ti-file';
+      return '<span class="prj-log-file-btn" style="position:relative"><i class="ti ' + icon + '"></i> ' + f.name + '<span onclick="_prjRemoveAttach(' + rowNum + ',' + i + ')" style="margin-left:4px;color:#e74c3c;cursor:pointer">×</span></span>';
+    }).join('');
+  }
+}
+
+async function submitProjectLog(rowNum) {
+  var bar = document.querySelector('.prj-bar[data-row="' + rowNum + '"]');
+  if (!bar) return;
+  var dateEl = bar.querySelector('.prj-log-date');
+  var textEl = bar.querySelector('.prj-log-text');
+  if (!textEl || !textEl.value.trim()) { banner('진행 내용을 입력해주세요.', 'error'); return; }
+  var logDate = dateEl ? dateEl.value : new Date().toISOString().slice(0, 10);
+  var logText = textEl.value.trim();
+
+  // 파일 업로드
+  var fileRefs = [];
+  var files = _prjLogFiles[rowNum] || [];
+  if (files.length) {
+    banner('파일 업로드 중…', 'loading');
+    for (var fi = 0; fi < files.length; fi++) {
+      try {
+        var uploaded = await uploadFileViaForm(files[fi], true);
+        fileRefs.push({ id: uploaded.fileId || '', name: files[fi].name });
+      } catch(err) { banner('파일 업로드 실패: ' + err.message, 'error'); return; }
     }
   }
 
-  // ── 모바일: 카드 목록 ──
-  const mobileEl = document.getElementById('mktSched-mobile');
-  if (mobileEl) {
-    if (!list.length) {
-      mobileEl.innerHTML = '<div style="text-align:center;padding:40px 16px;color:var(--muted)"><i class="ti ti-calendar-off" style="font-size:32px;display:block;margin-bottom:8px"></i><p style="font-size:13px">등록된 일정이 없습니다.</p></div>';
-    } else {
-      // 구분별 그룹핑
-      const groups = {};
-      list.forEach(r => {
-        const cat = r['구분'] || '기타';
-        if (!groups[cat]) groups[cat] = [];
-        groups[cat].push(r);
-      });
-      const catOrder = [...MKT_CATS_ORDER, ...Object.keys(groups).filter(k => !MKT_CATS_ORDER.includes(k))];
-      let html = '';
-      catOrder.forEach(cat => {
-        const items = groups[cat];
-        if (!items || !items.length) return;
-        const color = MKT_CAT_COLORS[cat] || '#94a3b8';
-        html += `<div class="ms-group">
-          <div class="ms-group-hd"><span class="ms-cat-dot" style="background:${color}"></span><span class="ms-cat-label" style="color:${color}">${cat}</span><span class="ms-cat-count">${items.length}</span></div>`;
-        html += items.map(r => {
-          const content = (r['내용'] || '—').replace(/\n/g, '<br>');
-          const note = r['비고'] || '';
-          const attachUrl = r['첨부URL'] || '';
-          const dl = _parseMktDeadline(r['마감일']);
-          const showDl = ['장기','진행','처리'].includes(cat) && dl.display;
-          const mCacheKey = 'mktSched_' + r._row;
-          rowCache[mCacheKey] = r;
-          return `<div class="ms-card">
-            <div class="ms-card-body">
-              <div class="ms-card-content">${content}</div>
-              ${showDl ? `<div class="ms-card-note" style="color:var(--accent)"><i class="ti ti-calendar-due" style="font-size:11px;opacity:.7"></i> 마감 ${dl.display}</div>` : ''}
-              ${note ? `<div class="ms-card-note"><i class="ti ti-note" style="font-size:11px;opacity:.6"></i> ${note}</div>` : ''}
-              ${attachUrl ? `<a href="${attachUrl}" target="_blank" class="ms-card-attach"><i class="ti ti-paperclip"></i> 첨부파일</a>` : ''}
-              ${(() => {
-                const logCount = _mktLogCount(r['진행기록']);
-                if (!logCount) return '';
-                const latest = _mktLogLatest(r['진행기록']);
-                const logEntries = _parseMktLog(r['진행기록']);
-                const latestDisp = latest ? `<span class="ms-card-log-date">${latest.date.replace(/-/g,'.')}</span> ${latest.text}` : '';
-                return `<div class="ms-card-log">
-                  <div class="ms-card-log-toggle" onclick="const l=this.nextElementSibling;l.style.display=l.style.display==='none'?'':'none';this.querySelector('.ti').className=l.style.display==='none'?'ti ti-chevron-right':'ti ti-chevron-down'"><i class="ti ti-chevron-right"></i> 회고록 ${logCount}건</div>
-                  <div class="ms-card-log-list" style="display:none">${logEntries.map(e => `<div class="ms-card-log-item"><span class="ms-card-log-date">${e.date.replace(/-/g,'.')}</span><span>${e.text}</span></div>`).join('')}</div>
-                </div>`;
-              })()}
-            </div>
-            <div class="ms-card-actions">
-              <button class="btn sm" onclick="openModalCached('mktSchedule','${mCacheKey}')" title="수정"><i class="ti ti-pencil"></i></button>
-              <button class="btn sm danger" onclick="deleteItem('mktSchedule',${r._row})" title="삭제"><i class="ti ti-trash"></i></button>
-            </div>
-          </div>`;
-        }).join('');
-        html += '</div>';
-      });
-      mobileEl.innerHTML = html;
-    }
+  // 파일 참조를 텍스트에 첨부 형식으로 추가
+  var fileStr = fileRefs.map(function(f) { return '[FILE:' + f.id + ':' + f.name + ']'; }).join('');
+  var fullText = logText + (fileStr ? '\n' + fileStr : '');
+
+  // 기존 진행기록에 새 엔트리 추가
+  var r = (DATA.mktSchedule || []).find(function(x) { return String(x._row) === String(rowNum); });
+  var existing = r ? (r['진행기록'] || '') : '';
+  var newEntry = logDate + '::' + fullText;
+  var updated = existing ? existing + '|' + newEntry : newEntry;
+
+  var res = await apiPost({ action: 'update', sheet: '마케팅일정', row: rowNum, data: { '진행기록': updated } });
+  if (res) {
+    _prjLogFiles[rowNum] = [];
+    var previewEl = document.getElementById('prj-attach-preview-' + rowNum);
+    if (previewEl) previewEl.innerHTML = '';
+    textEl.value = '';
+    await refreshSheet('mktSchedule');
+    // 드롭 열린 상태 유지
+    var newBar = document.querySelector('.prj-bar[data-row="' + rowNum + '"]');
+    if (newBar) newBar.classList.add('open');
+    banner('진행 기록이 추가되었습니다.', 'ok');
   }
 }
 
