@@ -1846,9 +1846,6 @@ tr.goods-drag-over-below td { box-shadow:0 2px 0 var(--accent) inset; }
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
           <select id="mktSched-filter" onchange="renderProjectList()" style="padding:5px 8px;border:1px solid var(--border);border-radius:6px;font-size:12px;background:var(--card);color:var(--fg)">
             <option value="">구분: 전체</option>
-            <option value="운영">운영</option>
-            <option value="마케팅">마케팅</option>
-            <option value="지원">지원</option>
           </select>
           <select id="mktSched-status-filter" onchange="renderProjectList()" style="padding:5px 8px;border:1px solid var(--border);border-radius:6px;font-size:12px;background:var(--card);color:var(--fg)">
             <option value="">상태: 전체</option>
@@ -5926,7 +5923,20 @@ const PRJ_CATS = ['운영','마케팅','지원'];
 
 function renderProjectList() {
   var rows = DATA.mktSchedule || [];
-  var catFilter = (document.getElementById('mktSched-filter') || {}).value || '';
+  // 구분 필터 옵션을 데이터에서 동적 생성
+  var catFilterEl = document.getElementById('mktSched-filter');
+  if (catFilterEl) {
+    var curCat = catFilterEl.value;
+    var allCats = [];
+    rows.forEach(function(r) { var c = r['구분']; if (c && allCats.indexOf(c) < 0) allCats.push(c); });
+    // PRJ_CATS 순서 우선, 나머지는 뒤에
+    var ordered = PRJ_CATS.filter(function(c) { return allCats.indexOf(c) >= 0; });
+    allCats.forEach(function(c) { if (ordered.indexOf(c) < 0) ordered.push(c); });
+    catFilterEl.innerHTML = '<option value="">구분: 전체</option>' + ordered.map(function(c) {
+      return '<option value="' + c + '"' + (c === curCat ? ' selected' : '') + '>' + c + '</option>';
+    }).join('');
+  }
+  var catFilter = (catFilterEl || {}).value || '';
   var stFilter = (document.getElementById('mktSched-status-filter') || {}).value || '';
   var searchTxt = (document.getElementById('mktSched-search') || {}).value || '';
   var list = rows.map(function(r, i) { return Object.assign({}, r, { _row: r._row || (i + 2) }); });
