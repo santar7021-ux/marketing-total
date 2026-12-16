@@ -1301,6 +1301,7 @@ body { background: var(--bg); color: var(--text); font-size: 17.5px; line-height
 .prj-bar-status { font-size:11px; padding:2px 8px; border-radius:100px; font-weight:600; white-space:nowrap; text-align:center; }
 .prj-bar-status[data-st="예정"] { background:#e0e7ff; color:#4338ca; }
 .prj-bar-status[data-st="진행"] { background:#dcfce7; color:#15803d; }
+.prj-bar-status[data-st="보류"] { background:#fef3c7; color:#b45309; }
 .prj-bar-status[data-st="완료"] { background:#f1f5f9; color:#64748b; }
 .prj-bar-date { font-size:12px; color:var(--muted); text-align:center; white-space:nowrap; }
 .prj-bar-org { font-size:12px; color:var(--muted); text-align:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -1853,6 +1854,7 @@ tr.goods-drag-over-below td { box-shadow:0 2px 0 var(--accent) inset; }
             <option value="">상태: 전체</option>
             <option value="예정">예정</option>
             <option value="진행">진행</option>
+            <option value="보류">보류</option>
             <option value="완료">완료</option>
           </select>
           <input type="text" id="mktSched-search" oninput="renderProjectList()" placeholder="프로젝트명 검색" style="padding:5px 10px;border:1px solid var(--border);border-radius:6px;font-size:12px;background:var(--card);color:var(--fg);width:120px">
@@ -5938,7 +5940,7 @@ function renderProjectList() {
   if (dateFrom) list = list.filter(function(r) { var s = fmtDateInput(r['시작일']||r['종료일']||''); return s >= dateFrom; });
   if (dateTo) list = list.filter(function(r) { var e = fmtDateInput(r['종료일']||r['시작일']||''); return e <= dateTo; });
   // 구분 순서 → 상태(진행→예정→완료) → 프로젝트명
-  var stOrder = { '진행':0, '예정':1, '완료':2 };
+  var stOrder = { '진행':0, '예정':1, '보류':2, '완료':3 };
   list.sort(function(a, b) {
     var ca = PRJ_CATS.indexOf(a['구분'] || ''), cb = PRJ_CATS.indexOf(b['구분'] || '');
     if (ca !== cb) return (ca < 0 ? 99 : ca) - (cb < 0 ? 99 : cb);
@@ -6136,7 +6138,7 @@ function openProjectAddModal() {
     '<div class="modal-body" style="padding:16px 20px">' +
     '<div class="form-row"><label>구분</label><select id="prj-add-cat" onchange="if(this.value===\'__custom__\'){this.style.display=\'none\';document.getElementById(\'prj-add-cat-custom\').style.display=\'\';document.getElementById(\'prj-add-cat-custom\').focus();}">' + catOpts + '</select><input type="text" id="prj-add-cat-custom" placeholder="구분명 입력" style="display:none"></div>' +
     '<div class="form-row"><label>프로젝트명</label><input type="text" id="prj-add-name" placeholder="프로젝트명"></div>' +
-    '<div class="form-row"><label>상태</label><select id="prj-add-status"><option value="예정">예정</option><option value="진행">진행</option><option value="완료">완료</option></select></div>' +
+    '<div class="form-row"><label>상태</label><select id="prj-add-status" onchange="if(this.value===\'__custom__\'){this.style.display=\'none\';document.getElementById(\'prj-add-status-custom\').style.display=\'\';document.getElementById(\'prj-add-status-custom\').focus();}"><option value="예정">예정</option><option value="진행">진행</option><option value="보류">보류</option><option value="완료">완료</option><option value="__custom__">직접 입력</option></select><input type="text" id="prj-add-status-custom" placeholder="상태 입력" style="display:none"></div>' +
     '<div class="form-row"><label>시작일</label><input type="date" id="prj-add-start"></div>' +
     '<div class="form-row"><label>종료일</label><input type="date" id="prj-add-end"></div>' +
     '<div class="form-row"><label>유관 부서/기업/기관</label><input type="text" id="prj-add-org" placeholder="예: 기술개발팀, KOTRA, OO기관"></div>' +
@@ -6156,7 +6158,7 @@ async function submitProjectAdd() {
   var data = {
     '구분': cat,
     '프로젝트명': name,
-    '상태': document.getElementById('prj-add-status').value,
+    '상태': (function(){ var el=document.getElementById('prj-add-status'); var c=document.getElementById('prj-add-status-custom'); return el.style.display==='none'?(c.value.trim()||'예정'):el.value; })(),
     '시작일': document.getElementById('prj-add-start').value,
     '종료일': document.getElementById('prj-add-end').value,
     '유관기관': document.getElementById('prj-add-org').value,
@@ -6183,7 +6185,7 @@ function openProjectEditModal(rowNum) {
     '<div class="modal-body" style="padding:16px 20px">' +
     '<div class="form-row"><label>구분</label><select id="prj-edit-cat" onchange="if(this.value===\'__custom__\'){this.style.display=\'none\';document.getElementById(\'prj-edit-cat-custom\').style.display=\'\';document.getElementById(\'prj-edit-cat-custom\').focus();}">' + catOpts + '</select><input type="text" id="prj-edit-cat-custom" placeholder="구분명 입력" style="display:none"></div>' +
     '<div class="form-row"><label>프로젝트명</label><input type="text" id="prj-edit-name" value="' + (r['프로젝트명'] || '').replace(/"/g,'&quot;') + '"></div>' +
-    '<div class="form-row"><label>상태</label><select id="prj-edit-status"><option value="예정"' + (r['상태']==='예정'?' selected':'') + '>예정</option><option value="진행"' + (r['상태']==='진행'?' selected':'') + '>진행</option><option value="완료"' + (r['상태']==='완료'?' selected':'') + '>완료</option></select></div>' +
+    (function(){ var st=r['상태']||'예정'; var stds=['예정','진행','보류','완료']; var isCustomSt=stds.indexOf(st)<0&&st; var opts=stds.map(function(s){return '<option value="'+s+'"'+(s===st?' selected':'')+'>'+s+'</option>';}).join(''); if(isCustomSt) opts+='<option value="'+st+'" selected>'+st+'</option>'; opts+='<option value="__custom__">직접 입력</option>'; return '<div class="form-row"><label>상태</label><select id="prj-edit-status" onchange="if(this.value===\'__custom__\'){this.style.display=\'none\';document.getElementById(\'prj-edit-status-custom\').style.display=\'\';document.getElementById(\'prj-edit-status-custom\').focus();}">'+opts+'</select><input type="text" id="prj-edit-status-custom" placeholder="상태 입력" style="display:none"></div>'; })() +
     '<div class="form-row"><label>시작일</label><input type="date" id="prj-edit-start" value="' + startVal + '"></div>' +
     '<div class="form-row"><label>종료일</label><input type="date" id="prj-edit-end" value="' + endVal + '"></div>' +
     '<div class="form-row"><label>유관 부서/기업/기관</label><input type="text" id="prj-edit-org" value="' + (r['유관기관'] || '').replace(/"/g,'&quot;') + '"></div>' +
@@ -6201,7 +6203,7 @@ async function submitProjectEdit(rowNum) {
   var data = {
     '구분': cat,
     '프로젝트명': document.getElementById('prj-edit-name').value.trim(),
-    '상태': document.getElementById('prj-edit-status').value,
+    '상태': (function(){ var el=document.getElementById('prj-edit-status'); var c=document.getElementById('prj-edit-status-custom'); return el.style.display==='none'?(c.value.trim()||'예정'):el.value; })(),
     '시작일': document.getElementById('prj-edit-start').value,
     '종료일': document.getElementById('prj-edit-end').value,
     '유관기관': document.getElementById('prj-edit-org').value,
