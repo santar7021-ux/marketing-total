@@ -6014,7 +6014,7 @@ function openProjectAddModal() {
     '<button class="btn" onclick="closeModal()">취소</button>' +
     '<button class="btn primary" onclick="submitProjectAdd()">추가</button>' +
     '</div></div>';
-  bg.style.display = 'flex';
+  bg.classList.add('open');
 }
 
 async function submitProjectAdd() {
@@ -6061,7 +6061,7 @@ function openProjectEditModal(rowNum) {
     '<button class="btn" onclick="closeModal()">취소</button>' +
     '<button class="btn primary" onclick="submitProjectEdit(' + rowNum + ')">저장</button>' +
     '</div></div>';
-  bg.style.display = 'flex';
+  bg.classList.add('open');
 }
 
 async function submitProjectEdit(rowNum) {
