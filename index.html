@@ -2176,9 +2176,20 @@ tr.goods-drag-over-below td { box-shadow:0 2px 0 var(--accent) inset; }
           <select id="yf-category" onchange="applyYoutubeFilter()">
             <option value="">구분 전체</option>
           </select>
-          <input type="text" id="yf-solution" placeholder="솔루션명 검색" oninput="applyYoutubeFilter()">
           <input type="text" id="yf-title" placeholder="제목 검색" oninput="applyYoutubeFilter()">
-          <button class="btn sm" onclick="resetYoutubeFilter()"><i class="ti ti-x"></i> 필터 초기화</button>
+          <div style="display:flex;align-items:center;gap:4px">
+            <span style="font-size:12px;color:var(--muted);white-space:nowrap">게시일:</span>
+            <input type="date" id="yf-date-from" onchange="applyYoutubeFilter()" style="padding:4px 6px;border:1px solid var(--border);border-radius:6px;font-size:12px;background:var(--card);color:var(--fg);width:125px">
+            <span style="font-size:12px;color:var(--muted)">~</span>
+            <input type="date" id="yf-date-to" onchange="applyYoutubeFilter()" style="padding:4px 6px;border:1px solid var(--border);border-radius:6px;font-size:12px;background:var(--card);color:var(--fg);width:125px">
+          </div>
+          <div style="display:flex;align-items:center;gap:4px">
+            <span style="font-size:12px;color:var(--muted);white-space:nowrap">길이:</span>
+            <input type="text" id="yf-dur-from" placeholder="0:00" oninput="applyYoutubeFilter()" style="padding:4px 6px;border:1px solid var(--border);border-radius:6px;font-size:12px;background:var(--card);color:var(--fg);width:55px;text-align:center">
+            <span style="font-size:12px;color:var(--muted)">~</span>
+            <input type="text" id="yf-dur-to" placeholder="0:00" oninput="applyYoutubeFilter()" style="padding:4px 6px;border:1px solid var(--border);border-radius:6px;font-size:12px;background:var(--card);color:var(--fg);width:55px;text-align:center">
+          </div>
+          <button class="btn sm" onclick="resetYoutubeFilter()"><i class="ti ti-x"></i> 초기화</button>
         </div>
         <div id="yf-info" style="font-size:13.5px;color:var(--muted);padding:6px 16px;display:none"></div>
         <div id="youtube-list" class="yt-card-grid"></div>
@@ -4819,20 +4830,44 @@ function renderYoutube(rows) {
   applyYoutubeFilter();
 }
 
-function applyYoutubeFilter() {
-  const category = document.getElementById('yf-category')?.value || '';
-  const solution = document.getElementById('yf-solution')?.value.trim().toLowerCase() || '';
-  const title    = document.getElementById('yf-title')?.value.trim().toLowerCase() || '';
+// mm:ss → 초 변환
+function _durToSec(str) {
+  if (!str) return -1;
+  var s = String(str).trim();
+  var parts = s.split(':').map(Number);
+  if (parts.length === 3) return parts[0]*3600 + parts[1]*60 + parts[2];
+  if (parts.length === 2) return parts[0]*60 + parts[1];
+  if (parts.length === 1 && !isNaN(parts[0])) return parts[0];
+  return -1;
+}
 
-  const filtered = _youtubeAllRows.filter(r => {
+function applyYoutubeFilter() {
+  var category = (document.getElementById('yf-category') || {}).value || '';
+  var title    = (document.getElementById('yf-title') || {}).value.trim().toLowerCase();
+  var dateFrom = (document.getElementById('yf-date-from') || {}).value || '';
+  var dateTo   = (document.getElementById('yf-date-to') || {}).value || '';
+  var durFrom  = _durToSec((document.getElementById('yf-dur-from') || {}).value || '');
+  var durTo    = _durToSec((document.getElementById('yf-dur-to') || {}).value || '');
+
+  var filtered = _youtubeAllRows.filter(function(r) {
     if (category && r['구분'] !== category) return false;
-    if (solution && !String(r['솔루션명'] || '').toLowerCase().includes(solution)) return false;
-    if (title && !String(r['제목'] || '').toLowerCase().includes(title)) return false;
+    if (title && String(r['제목'] || '').toLowerCase().indexOf(title) < 0 && String(r['솔루션명'] || '').toLowerCase().indexOf(title) < 0) return false;
+    if (dateFrom || dateTo) {
+      var d = fmtDateInput(r['게시일'] || '');
+      if (dateFrom && d < dateFrom) return false;
+      if (dateTo && d > dateTo) return false;
+    }
+    if (durFrom >= 0 || durTo >= 0) {
+      var sec = _durToSec(r['영상길이'] || '');
+      if (sec < 0) return false; // 길이 정보 없으면 제외
+      if (durFrom >= 0 && sec < durFrom) return false;
+      if (durTo >= 0 && sec > durTo) return false;
+    }
     return true;
   });
 
-  const info = document.getElementById('yf-info');
-  const hasFilter = category || solution || title;
+  var info = document.getElementById('yf-info');
+  var hasFilter = category || title || dateFrom || dateTo || durFrom >= 0 || durTo >= 0;
   if (info) {
     if (hasFilter) {
       info.style.display = 'block';
@@ -4846,7 +4881,7 @@ function applyYoutubeFilter() {
 }
 
 function resetYoutubeFilter() {
-  ['yf-category', 'yf-solution', 'yf-title'].forEach(id => {
+  ['yf-category', 'yf-title', 'yf-date-from', 'yf-date-to', 'yf-dur-from', 'yf-dur-to'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = '';
   });
@@ -4874,11 +4909,15 @@ function renderYoutubeRows(rows) {
     var cat = r['구분'] || '';
     var solution = r['솔루션명'] || '';
     var date = fmtDate(r['게시일']);
+    var duration = r['영상길이'] || '';
+    var views = r['조회수'] || '';
+    var plays = r['재생수'] || '';
     return '<div class="yt-card">' +
       '<div class="yt-card-thumb"' + (url ? ' onclick="window.open(\'' + url.replace(/'/g, "\\'") + '\',\'_blank\')" style="cursor:pointer"' : '') + '>' +
         (thumbUrl ? '<img src="' + thumbUrl + '" alt="">' : '<i class="ti ti-brand-youtube yt-no-thumb"></i>') +
         (url ? '<div class="yt-play-overlay"><i class="ti ti-player-play-filled"></i></div>' : '') +
         (cat ? '<span class="yt-card-cat">' + cat + '</span>' : '') +
+        (duration ? '<span style="position:absolute;bottom:8px;right:8px;font-size:11px;font-weight:600;padding:1px 6px;border-radius:4px;background:rgba(0,0,0,.7);color:#fff">' + duration + '</span>' : '') +
       '</div>' +
       '<div class="yt-card-body">' +
         '<div class="yt-card-title">' + (r['제목'] || '(제목 없음)') + '</div>' +
@@ -4886,6 +4925,8 @@ function renderYoutubeRows(rows) {
         '<div class="yt-card-meta">' +
           (date ? '<span><i class="ti ti-calendar" style="font-size:12px;opacity:.6"></i> ' + date + '</span>' : '') +
           (solution ? '<span><i class="ti ti-box" style="font-size:12px;opacity:.6"></i> ' + solution + '</span>' : '') +
+          (views ? '<span><i class="ti ti-eye" style="font-size:12px;opacity:.6"></i> 조회 ' + Number(views).toLocaleString() + '</span>' : '') +
+          (plays ? '<span><i class="ti ti-player-play" style="font-size:12px;opacity:.6"></i> 재생 ' + Number(plays).toLocaleString() + '</span>' : '') +
         '</div>' +
       '</div>' +
       '<div class="yt-card-footer">' +
@@ -6629,7 +6670,12 @@ const MODAL_FORMS = {
     <div class="form-row"><label>제목</label><input type="text" id="f-title" value="${d['제목']||''}"></div>
     <div class="form-row"><label>내용</label><textarea id="f-content" placeholder="영상 설명 (선택)">${d['내용']||''}</textarea></div>
     <div class="form-row"><label>유튜브 URL</label><input type="url" id="f-url" placeholder="https://youtu.be/..." value="${d['유튜브URL']||''}"></div>
-    <div class="form-row"><label>자료 원본 URL</label><input type="url" id="f-source-url" placeholder="https://..." value="${d['자료원본URL']||''}"></div>`,
+    <div class="form-row"><label>자료 원본 URL</label><input type="url" id="f-source-url" placeholder="https://..." value="${d['자료원본URL']||''}"></div>
+    <div style="display:flex;gap:8px">
+      <div class="form-row" style="flex:1"><label>영상 길이 <span style="font-size:11px;color:var(--muted)">(예: 3:25)</span></label><input type="text" id="f-duration" placeholder="0:00" value="${d['영상길이']||''}"></div>
+      <div class="form-row" style="flex:1"><label>조회수</label><input type="number" id="f-views" placeholder="0" value="${d['조회수']||''}"></div>
+      <div class="form-row" style="flex:1"><label>재생수</label><input type="number" id="f-plays" placeholder="0" value="${d['재생수']||''}"></div>
+    </div>`,
 
   press: (d) => `
     ${yearMonthDaySelect(d['게시일']||'')}
@@ -6954,7 +7000,7 @@ async function submitModal() {
     const fmt = attachFormats();
     data = { '게시일': getDateFromSelects(), '분류': v('f-category'), '제목': v('f-title'), '내용': v('f-content'), '비고': v('f-note'), '공유폴더URL': v('f-folderurl'), '파일ID': v('f-fileid'), '파일명': v('f-filename'), '형식': fmt };
   } else if (t === 'youtube') {
-    data = { '게시일': getDateFromSelects(), '구분': v('f-category'), '솔루션명': v('f-solution'), '제목': v('f-title'), '내용': v('f-content'), '유튜브URL': v('f-url'), '자료원본URL': v('f-source-url') };
+    data = { '게시일': getDateFromSelects(), '구분': v('f-category'), '솔루션명': v('f-solution'), '제목': v('f-title'), '내용': v('f-content'), '유튜브URL': v('f-url'), '자료원본URL': v('f-source-url'), '영상길이': v('f-duration'), '조회수': v('f-views'), '재생수': v('f-plays') };
   } else if (t === 'press') {
     data = { '게시일': getDateFromSelects(), '구분': v('f-category'), '발행처': v('f-solution'), '언론사명': v('f-press-company'), '제목': v('f-title'), '내용': v('f-content'), 'URL': v('f-url') };
   } else if (t === 'blog') {
