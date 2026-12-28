@@ -1021,6 +1021,28 @@ body { background: var(--bg); color: var(--text); font-size: 17.5px; line-height
 .upload-msg.ok  { color: #004386; }
 .upload-msg.err { color: #A32D2D; }
 
+/* ── 영상 자료 카드 그리드 ── */
+.yt-card-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:14px; padding:4px 0; }
+.yt-card { background:var(--card); border:1px solid var(--border); border-radius:12px; overflow:hidden; transition:border-color .15s, box-shadow .15s; display:flex; flex-direction:column; }
+.yt-card:hover { border-color:var(--accent); box-shadow:0 2px 12px rgba(0,0,0,.06); }
+.yt-card-thumb { position:relative; width:100%; aspect-ratio:16/9; background:#0a0a0a; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+.yt-card-thumb img { width:100%; height:100%; object-fit:cover; }
+.yt-card-thumb .yt-no-thumb { color:#555; font-size:48px; }
+.yt-card-thumb .yt-play-overlay { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.25); opacity:0; transition:opacity .2s; }
+.yt-card:hover .yt-play-overlay { opacity:1; }
+.yt-play-overlay i { font-size:48px; color:#fff; filter:drop-shadow(0 2px 6px rgba(0,0,0,.4)); }
+.yt-card-cat { position:absolute; top:8px; left:8px; font-size:11px; font-weight:600; padding:2px 10px; border-radius:100px; background:rgba(0,0,0,.55); color:#fff; backdrop-filter:blur(4px); }
+.yt-card-body { padding:12px 14px; flex:1; display:flex; flex-direction:column; gap:4px; }
+.yt-card-title { font-size:14px; font-weight:600; color:var(--fg); line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.yt-card-desc { font-size:12.5px; color:var(--muted); line-height:1.5; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.yt-card-meta { font-size:11.5px; color:var(--muted); display:flex; align-items:center; gap:8px; margin-top:auto; padding-top:6px; }
+.yt-card-footer { display:flex; align-items:center; gap:6px; padding:8px 14px 12px; border-top:1px solid var(--border); }
+.yt-card-footer .btn { font-size:12px; }
+.yt-watch-btn { display:inline-flex; align-items:center; gap:5px; padding:6px 14px; border-radius:8px; background:#C4302B; color:#fff; font-size:12.5px; font-weight:600; text-decoration:none; transition:background .15s; border:none; cursor:pointer; }
+.yt-watch-btn:hover { background:#a02825; }
+.yt-watch-btn i { font-size:16px; }
+@media(max-width:500px) { .yt-card-grid { grid-template-columns:1fr; } }
+
 /* ── 다중 이미지 업로드 미리보기 (디자인 시안 등) ── */
 .multi-upload-preview {
   display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;
@@ -2142,7 +2164,7 @@ tr.goods-drag-over-below td { box-shadow:0 2px 0 var(--accent) inset; }
     <!-- ══ 영상 자료 ══ -->
     <div id="pg-res-youtube" class="page">
       <div class="page-hd"><h1>영상 자료</h1><p>(주)소프트힐스의 영상 자료를 제공합니다.</p></div>
-      <div class="card card-scroll">
+      <div class="card card-res">
         <div class="card-hd">
           <h2><i class="ti ti-brand-youtube"></i> 영상 목록 <span id="count-youtube" style="font-size:13px;font-weight:400;color:var(--muted);margin-left:6px"></span></h2>
           <div style="display:flex;gap:6px">
@@ -2159,12 +2181,7 @@ tr.goods-drag-over-below td { box-shadow:0 2px 0 var(--accent) inset; }
           <button class="btn sm" onclick="resetYoutubeFilter()"><i class="ti ti-x"></i> 필터 초기화</button>
         </div>
         <div id="yf-info" style="font-size:13.5px;color:var(--muted);padding:6px 16px;display:none"></div>
-        <div class="scroll-body">
-          <table class="tbl">
-            <thead><tr><th>구분</th><th>게시일</th><th>솔루션명</th><th>제목 / 내용</th><th>링크</th><th>원본</th><th></th></tr></thead>
-            <tbody id="youtube-list"></tbody>
-          </table>
-        </div>
+        <div id="youtube-list" class="yt-card-grid"></div>
       </div>
     </div>
 
@@ -4839,31 +4856,58 @@ function resetYoutubeFilter() {
 }
 
 function renderYoutubeRows(rows) {
-  const el = document.getElementById('youtube-list');
+  var el = document.getElementById('youtube-list');
   if (!el) return;
-  if (!rows || !rows.length) { el.innerHTML = '<tr><td colspan="6"><div class="empty"><i class="ti ti-brand-youtube"></i><p>영상이 없습니다.</p></div></td></tr>'; return; }
-  const sorted = [...rows].sort((a,b) => parseDateNum(b['게시일']) - parseDateNum(a['게시일']));
-  sorted.forEach((r, idx) => {
-    const cKey = 'youtube_' + (r._row !== undefined && r._row !== null ? String(r._row) : 'i' + idx);
+  if (!rows || !rows.length) {
+    el.innerHTML = '<div style="text-align:center;padding:48px 16px;color:var(--muted)"><i class="ti ti-brand-youtube" style="font-size:36px;display:block;margin-bottom:10px"></i><p>영상이 없습니다.</p></div>';
+    return;
+  }
+  var sorted = rows.slice().sort(function(a, b) { return parseDateNum(b['게시일']) - parseDateNum(a['게시일']); });
+  sorted.forEach(function(r, idx) {
+    var cKey = 'youtube_' + (r._row !== undefined && r._row !== null ? String(r._row) : 'i' + idx);
     r._cacheKey = cKey;
     rowCache[cKey] = r;
   });
-  el.innerHTML = sorted.map(r => `<tr>
-    <td>${r['구분'] ? `<span style="background:var(--accent-lt);color:var(--accent-dk);padding:2px 8px;border-radius:100px;font-size:11px">${r['구분']}</span>` : '—'}</td>
-    <td style="color:var(--muted);white-space:nowrap">${fmtDate(r['게시일'])}</td>
-    <td>${r['솔루션명']||''}</td>
-    <td>
-      <div style="font-weight:500">${r['제목']||''}</div>
-      ${r['내용'] ? `<div style="font-size:12.5px;color:var(--muted);margin-top:3px">${r['내용']}</div>` : ''}
-    </td>
-    <td>${r['유튜브URL'] ? `<a href="${r['유튜브URL']}" target="_blank" class="btn sm" style="color:#C4302B"><i class="ti ti-brand-youtube"></i> 시청하기</a>` : '—'}</td>
-    <td>${r['자료원본URL'] ? `<a href="${r['자료원본URL']}" target="_blank" class="btn sm"><i class="ti ti-external-link"></i> 원본</a>` : ''}</td>
-    <td style="text-align:right">
-      <button class="btn sm edit-btn" data-type="youtube" data-key="${r._cacheKey}"><i class="ti ti-edit"></i></button>
-      <button class="btn sm danger del-btn" data-type="youtube" data-row="${r._row}"><i class="ti ti-trash"></i></button>
-    </td>
-  </tr>`).join('');
+  el.innerHTML = sorted.map(function(r) {
+    var url = r['유튜브URL'] || '';
+    var thumbUrl = _ytThumb(url);
+    var cat = r['구분'] || '';
+    var solution = r['솔루션명'] || '';
+    var date = fmtDate(r['게시일']);
+    return '<div class="yt-card">' +
+      '<div class="yt-card-thumb"' + (url ? ' onclick="window.open(\'' + url.replace(/'/g, "\\'") + '\',\'_blank\')" style="cursor:pointer"' : '') + '>' +
+        (thumbUrl ? '<img src="' + thumbUrl + '" alt="">' : '<i class="ti ti-brand-youtube yt-no-thumb"></i>') +
+        (url ? '<div class="yt-play-overlay"><i class="ti ti-player-play-filled"></i></div>' : '') +
+        (cat ? '<span class="yt-card-cat">' + cat + '</span>' : '') +
+      '</div>' +
+      '<div class="yt-card-body">' +
+        '<div class="yt-card-title">' + (r['제목'] || '(제목 없음)') + '</div>' +
+        (r['내용'] ? '<div class="yt-card-desc">' + r['내용'] + '</div>' : '') +
+        '<div class="yt-card-meta">' +
+          (date ? '<span><i class="ti ti-calendar" style="font-size:12px;opacity:.6"></i> ' + date + '</span>' : '') +
+          (solution ? '<span><i class="ti ti-box" style="font-size:12px;opacity:.6"></i> ' + solution + '</span>' : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="yt-card-footer">' +
+        (url ? '<a href="' + url + '" target="_blank" class="yt-watch-btn"><i class="ti ti-player-play"></i> 영상 보기</a>' : '<span style="font-size:12px;color:var(--muted)">URL 없음</span>') +
+        (r['자료원본URL'] ? '<a href="' + r['자료원본URL'] + '" target="_blank" class="btn sm" style="margin-left:auto"><i class="ti ti-external-link"></i> 원본</a>' : '') +
+        '<div style="margin-left:auto;display:flex;gap:4px">' +
+          '<button class="btn sm edit-btn" data-type="youtube" data-key="' + r._cacheKey + '"><i class="ti ti-edit"></i></button>' +
+          '<button class="btn sm danger del-btn" data-type="youtube" data-row="' + r._row + '"><i class="ti ti-trash"></i></button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
   queueApplyMobileCards();
+}
+
+// 유튜브 URL에서 썸네일 추출
+function _ytThumb(url) {
+  if (!url) return '';
+  var m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{11})/);
+  if (m) return 'https://img.youtube.com/vi/' + m[1] + '/mqdefault.jpg';
+  // 비메오 등 다른 플랫폼은 썸네일 없음
+  return '';
 }
 
 // ── 언론보도/블로그 공통 (유튜브와 동일 패턴, URL 필드/버튼 라벨만 다름) ──
