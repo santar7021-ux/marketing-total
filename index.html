@@ -1397,6 +1397,7 @@ tr.goods-drag-over-below td { box-shadow:0 2px 0 var(--accent) inset; }
 .goods-drag-handle { cursor:grab; color:var(--muted); padding:0 4px; touch-action:none; user-select:none; display:inline-flex; align-items:center; }
 .goods-drag-handle:active { cursor:grabbing; }
 </style>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
 <script>
@@ -1436,19 +1437,26 @@ tr.goods-drag-over-below td { box-shadow:0 2px 0 var(--accent) inset; }
     <h1 class="gate-title">Build Your 3D Infrastructure,<br>Seamlessly.</h1>
     <p class="gate-pill">소프트힐스 마케팅 운영 관리</p>
 
-    <!-- 1) 로그인 -->
-    <form class="gate-card" id="gate-login-form" onsubmit="return submitLoginGate(event)" autocomplete="on">
+    <!-- 1) 로그인 — Google 계정 인증 -->
+    <div class="gate-card" id="gate-login-form">
       <span class="gate-corner tl"></span><span class="gate-corner tr"></span><span class="gate-corner bl"></span><span class="gate-corner br"></span>
-      <div class="gate-label-mono"><i class="ti ti-shield-lock" style="font-size:16px"></i><span>AUTHENTICATION</span></div>
-      <label class="gate-label" for="gate-pw">비밀번호</label>
-      <div class="gate-field" id="gate-field">
-        <i class="ti ti-key" style="font-size:18px;color:#7FD4FF"></i>
-        <input id="gate-pw" type="password" placeholder="비밀번호를 입력하세요" autocomplete="current-password" oninput="showGateError(''); if(window.gateFx) window.gateFx.boost = Math.min(1, window.gateFx.boost + .15);">
-        <button type="button" class="gate-icon-btn" id="gate-eye" aria-label="비밀번호 표시" onclick="toggleGatePwVisibility()"><i class="ti ti-eye"></i></button>
-      </div>
+      <div class="gate-label-mono"><i class="ti ti-brand-google" style="font-size:16px"></i><span>GOOGLE SIGN IN</span></div>
+      <label class="gate-label" style="margin-bottom:8px">회사 Google 계정으로 로그인</label>
+      <p style="font-size:12.5px;color:rgba(127,212,255,.5);margin:0 0 16px;line-height:1.5">@softhills.net 계정으로 로그인하면<br>대시보드에 자동 접속됩니다.</p>
+      <div id="g-signin-btn" style="display:flex;justify-content:center;margin-bottom:12px"></div>
       <div class="gate-error" id="gate-error" hidden><i class="ti ti-alert-circle"></i><span></span></div>
-      <button type="submit" class="gate-primary">접속하기<i class="ti ti-arrow-right" style="font-size:17px"></i></button>
-    </form>
+      <!-- 비상용 비밀번호 접속 -->
+      <div style="margin-top:12px;text-align:center">
+        <button type="button" onclick="showFallbackPw()" style="background:none;border:none;color:rgba(127,212,255,.35);font-size:11px;cursor:pointer;text-decoration:underline">비밀번호로 접속</button>
+      </div>
+      <div id="gate-fallback-pw" style="display:none;margin-top:12px">
+        <div class="gate-field" id="gate-field">
+          <i class="ti ti-key" style="font-size:18px;color:#7FD4FF"></i>
+          <input id="gate-pw" type="password" placeholder="비밀번호" autocomplete="current-password" onkeydown="if(event.key==='Enter'){event.preventDefault();submitLoginGate(event);}">
+        </div>
+        <button type="button" class="gate-primary" onclick="submitLoginGate(event)" style="margin-top:8px">접속하기<i class="ti ti-arrow-right" style="font-size:17px"></i></button>
+      </div>
+    </div>
 
     <!-- 2) 인증 진행 -->
     <div class="gate-auth" id="gate-auth" hidden>
@@ -1719,6 +1727,7 @@ tr.goods-drag-over-below td { box-shadow:0 2px 0 var(--accent) inset; }
     </div>
 
     <div style="padding: 10px 12px; border-top: 1px solid var(--border); margin-top: auto; display:flex; flex-direction:column; gap:6px;">
+      <div id="sidebar-user-info" style="display:none;align-items:center;gap:8px;padding:4px 8px;margin-bottom:2px"></div>
       <button class="search-trigger-bottom" onclick="returnToIntro()" title="인트로 화면으로 돌아가기" style="margin-bottom:0">
         <i class="ti ti-arrow-back-up"></i>
         <span>INTRO</span>
@@ -5850,6 +5859,12 @@ function goMktSched(el) {
   try { localStorage.setItem('sh_last_page', 'mktSchedule'); } catch(e) {}
   addTab('mktSchedule');
 
+  // Google 로그인 상태면 자동 통과
+  if (!_mktSchedUnlocked && sessionStorage.getItem('sh_user_email')) {
+    _mktSchedUnlocked = true;
+    document.getElementById('mktSched-lock').style.display = 'none';
+    document.getElementById('mktSched-content').style.display = '';
+  }
   if (_mktSchedUnlocked) {
     renderMktSchedRows();
   } else {
@@ -7728,6 +7743,112 @@ function submitLoginGate(e) {
   return false;
 }
 
+// ── Google 계정 로그인 ──────────────────────────────────────
+// ★ 아래 Client ID를 Google Cloud Console에서 발급받은 값으로 교체하세요 ★
+const GOOGLE_CLIENT_ID = '287357310482-trrgbdctjat0ljid65ivjnhpu2a9rvdp.apps.googleusercontent.com';
+const ALLOWED_DOMAINS = ['softhills.net']; // 허용 도메인 목록
+
+function initGoogleSignIn() {
+  if (typeof google === 'undefined' || !google.accounts) {
+    // GIS 라이브러리가 아직 로드되지 않은 경우 재시도
+    setTimeout(initGoogleSignIn, 300);
+    return;
+  }
+  google.accounts.id.initialize({
+    client_id: GOOGLE_CLIENT_ID,
+    callback: handleGoogleCredential,
+    auto_select: true, // 이전에 로그인한 계정 자동 선택
+    cancel_on_tap_outside: false,
+  });
+  google.accounts.id.renderButton(
+    document.getElementById('g-signin-btn'),
+    {
+      theme: 'filled_blue',
+      size: 'large',
+      shape: 'pill',
+      width: 280,
+      text: 'signin_with',
+      logo_alignment: 'left',
+    }
+  );
+  // One Tap 프롬프트도 표시 (자동 로그인 UX)
+  google.accounts.id.prompt();
+}
+
+function handleGoogleCredential(response) {
+  try {
+    // JWT 디코딩 (payload 부분)
+    var payload = JSON.parse(atob(response.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+    var email = payload.email || '';
+    var name = payload.name || '';
+    var picture = payload.picture || '';
+    var domain = email.split('@')[1] || '';
+
+    if (!ALLOWED_DOMAINS.includes(domain)) {
+      showGateError(email + ' — 회사 계정(@' + ALLOWED_DOMAINS[0] + ')으로 로그인해 주세요.');
+      return;
+    }
+
+    // 인증 성공 → 사용자 정보 저장
+    sessionStorage.setItem('sh_logged_in', '1');
+    sessionStorage.setItem('sh_user_email', email);
+    sessionStorage.setItem('sh_user_name', name);
+    sessionStorage.setItem('sh_user_pic', picture);
+
+    if (window.gateFx) window.gateFx.burst = 1;
+
+    // 인증 애니메이션 표시
+    setGatePhase('auth');
+    var pctEl = document.getElementById('gate-auth-pct');
+    var barEl = document.getElementById('gate-auth-bar');
+    var t0 = performance.now();
+    (function step() {
+      var k = Math.min(1, (performance.now() - t0) / 800);
+      var p = Math.round((1 - Math.pow(1 - k, 3)) * 100);
+      if (pctEl) pctEl.textContent = p + '%';
+      if (barEl) barEl.style.width = p + '%';
+      if (k < 1) { requestAnimationFrame(step); }
+      else {
+        setTimeout(function() { setGatePhase('search'); updateUserDisplay(); }, 200);
+      }
+    })();
+  } catch (err) {
+    showGateError('인증 처리 중 오류가 발생했습니다.');
+    console.error('Google credential error:', err);
+  }
+}
+
+function showFallbackPw() {
+  var el = document.getElementById('gate-fallback-pw');
+  if (el) el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+// 로그아웃 시 Google 세션도 해제
+function _googleSignOut() {
+  if (typeof google !== 'undefined' && google.accounts && google.accounts.id) {
+    google.accounts.id.disableAutoSelect();
+  }
+  sessionStorage.removeItem('sh_user_email');
+  sessionStorage.removeItem('sh_user_name');
+  sessionStorage.removeItem('sh_user_pic');
+}
+
+// 사용자 정보 표시 (로그아웃 버튼 옆에 이름/사진)
+function updateUserDisplay() {
+  var name = sessionStorage.getItem('sh_user_name') || '';
+  var pic = sessionStorage.getItem('sh_user_pic') || '';
+  var logoutBtn = document.getElementById('gate-logout');
+  if (logoutBtn && name) {
+    logoutBtn.innerHTML = (pic ? '<img src="' + pic + '" style="width:20px;height:20px;border-radius:50%;object-fit:cover;border:1px solid rgba(255,255,255,.2)">' : '<i class="ti ti-logout" style="font-size:16px"></i>') + '<span style="max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + name + '</span>';
+  }
+  // 사이드바 하단에도 표시
+  var sideUser = document.getElementById('sidebar-user-info');
+  if (sideUser && name) {
+    sideUser.innerHTML = (pic ? '<img src="' + pic + '" style="width:24px;height:24px;border-radius:50%;object-fit:cover">' : '') + '<span style="font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + name + '</span>';
+    sideUser.style.display = 'flex';
+  }
+}
+
 // 화면 전환을 부드럽게(페이드 아웃 → 페이드 인) 처리하는 공통 헬퍼
 function transitionGateScreens(fromEl, toEl, toDisplay) {
   toDisplay = toDisplay || 'flex';
@@ -7776,6 +7897,8 @@ function returnToIntro() {
 function gateLogout() {
   if (window.gateFx) window.gateFx.burst = .6;
   sessionStorage.removeItem('sh_logged_in');
+  try { localStorage.removeItem('sh_last_page'); } catch(e) {}
+  _googleSignOut();
   const input = document.getElementById('landing-search-input');
   if (input) input.value = '';
   renderAisEmpty('landing');
@@ -7783,6 +7906,8 @@ function gateLogout() {
   const cats = document.getElementById('gate-cats');
   if (cats) [...cats.children].forEach((x, i) => x.classList.toggle('is-active', i === 0));
   setGatePhase('login');
+  // Google Sign-In 버튼 다시 초기화
+  setTimeout(initGoogleSignIn, 300);
 }
 
 // 카테고리 칩: 누르면 그 카테고리 이름으로 검색해 "정확히 일치하는 카테고리는 전체 표시" 로직을 그대로 활용
@@ -7840,7 +7965,11 @@ window.addEventListener('DOMContentLoaded', async () => {
     }
   } else {
     setGatePhase('login');
+    // Google Sign-In 초기화
+    initGoogleSignIn();
   }
+  // 로그인 상태면 사용자 정보 표시
+  if (sessionStorage.getItem('sh_logged_in') === '1') updateUserDisplay();
 
   const stored = localStorage.getItem('sh_api_url') || DEFAULT_API_URL;
   API_URL = stored;
