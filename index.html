@@ -1727,7 +1727,6 @@ tr.goods-drag-over-below td { box-shadow:0 2px 0 var(--accent) inset; }
     </div>
 
     <div style="padding: 10px 12px; border-top: 1px solid var(--border); margin-top: auto; display:flex; flex-direction:column; gap:6px;">
-      <div id="sidebar-user-info" style="display:none;align-items:center;gap:8px;padding:4px 8px;margin-bottom:2px"></div>
       <button class="search-trigger-bottom" onclick="returnToIntro()" title="인트로 화면으로 돌아가기" style="margin-bottom:0">
         <i class="ti ti-arrow-back-up"></i>
         <span>INTRO</span>
@@ -7835,19 +7834,8 @@ function _googleSignOut() {
 
 // 사용자 정보 표시 (로그아웃 버튼 옆에 이름/사진)
 function updateUserDisplay() {
-  var name = sessionStorage.getItem('sh_user_name') || '';
-  var pic = sessionStorage.getItem('sh_user_pic') || '';
-  var sideUser = document.getElementById('sidebar-user-info');
-  if (!name) {
-    // 로그인 정보 없으면 숨기기
-    if (sideUser) { sideUser.style.display = 'none'; sideUser.innerHTML = ''; }
-    return;
-  }
-  // 사이드바 하단에 사용자 정보 표시
-  if (sideUser) {
-    sideUser.innerHTML = (pic ? '<img src="' + pic + '" style="width:24px;height:24px;border-radius:50%;object-fit:cover">' : '') + '<span style="font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + name + '</span>';
-    sideUser.style.display = 'flex';
-  }
+  // Google 로그인 사용자 정보는 sessionStorage에 저장됨
+  // 필요시 UI에 표시 가능
 }
 
 // 화면 전환을 부드럽게(페이드 아웃 → 페이드 인) 처리하는 공통 헬퍼
