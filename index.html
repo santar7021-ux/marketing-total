@@ -7837,13 +7837,14 @@ function _googleSignOut() {
 function updateUserDisplay() {
   var name = sessionStorage.getItem('sh_user_name') || '';
   var pic = sessionStorage.getItem('sh_user_pic') || '';
-  var logoutBtn = document.getElementById('gate-logout');
-  if (logoutBtn && name) {
-    logoutBtn.innerHTML = (pic ? '<img src="' + pic + '" style="width:20px;height:20px;border-radius:50%;object-fit:cover;border:1px solid rgba(255,255,255,.2)">' : '<i class="ti ti-logout" style="font-size:16px"></i>') + '<span style="max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + name + '</span>';
-  }
-  // 사이드바 하단에도 표시
   var sideUser = document.getElementById('sidebar-user-info');
-  if (sideUser && name) {
+  if (!name) {
+    // 로그인 정보 없으면 숨기기
+    if (sideUser) { sideUser.style.display = 'none'; sideUser.innerHTML = ''; }
+    return;
+  }
+  // 사이드바 하단에 사용자 정보 표시
+  if (sideUser) {
     sideUser.innerHTML = (pic ? '<img src="' + pic + '" style="width:24px;height:24px;border-radius:50%;object-fit:cover">' : '') + '<span style="font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + name + '</span>';
     sideUser.style.display = 'flex';
   }
